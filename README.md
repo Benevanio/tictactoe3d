@@ -1,90 +1,78 @@
-# TicTacToe 3D — IA Impossível de Vencer
+# tictactoe3d
 
-Jogo da Velha 3D com visual futurista e IA baseada em Minimax com poda Alpha-Beta.
+Jogo da Velha com IA baseada em Minimax com poda Alpha-Beta — no modo Impossível, a IA joga de forma perfeita e nunca perde.
 
-## 🚀 Instalação Rápida
+![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
 
-```bash
-npm install
-npm run dev
+> Projeto pessoal, feito por diversão ("tava entediado e resolvi fazer isso"). **Atenção:** no estado atual do repositório, só a lógica da IA e o núcleo do jogo estão presentes — não há interface, tabuleiro 3D nem ponto de entrada para rodar o jogo. Veja a seção [Estado atual do repositório](#estado-atual-do-repositório).
+
+## O que o projeto faz
+
+O que existe de fato no repositório é o motor do jogo, em JavaScript puro (ES Modules):
+
+- **IA com Minimax completo** (`src/ai/AIEngine.js`) — avalia os estados futuros do jogo e escolhe sempre a melhor jogada, com poda Alpha-Beta.
+- **Três modos de dificuldade** (confirmados no código):
+  - **Impossível** (padrão) — jogo perfeito, nunca perde.
+  - **Difícil** — 5% de chance de jogada aleatória.
+  - **Médio** — 25% de chance de jogada aleatória.
+- **Ordem estratégica de jogadas** — centro → cantos → bordas, para melhorar a poda.
+- **Detecção de fork** — identifica armadilhas com duas ameaças ao mesmo tempo (`detectFork`) e análise da posição (`analyzePosition`).
+- **Núcleo do jogo** (`src/core/`) — constantes do jogo (`constants.js`: jogadores, posições estratégicas, linhas de vitória, dificuldades) e um sistema de eventos desacoplado (`EventEmitter.js`).
+
+## Estado atual do repositório
+
+O README original descreve um jogo completo — tabuleiro 3D com Three.js, menus, HUD, partículas, câmera, suporte a mobile e scripts `npm run dev` / `npm run build` / `npm run preview` em `http://localhost:3000`. **Nada disso foi confirmado nos arquivos lidos:**
+
+- Não há `package.json` na raiz — portanto não há scripts `npm run dev`, `build` ou `preview`, nem dependência do Three.js declarada.
+- Não há `index.html`, `main.js` nem as pastas `game/`, `ui/`, `graphics/`, `mobile/` e `utils/` citadas no README original. A pasta `src/` contém apenas `ai/` e `core/`.
+- Não há arquivo de licença.
+
+Ou seja: o motor da IA está pronto e pode ser reaproveitado, mas o jogo jogável (interface e renderização 3D) não está neste repositório — ou foi removido, ou nunca foi commitado. Não siga as instruções de instalação do README original sem antes conferir o conteúdo do repositório.
+
+## Tecnologias
+
+- **Linguagem:** JavaScript (ES Modules — `import`/`export`)
+
+> ⚠️ **Não confirmado nos arquivos lidos:** Three.js, Vite (ou outro bundler) e qualquer outra dependência — não há `package.json` para confirmar.
+
+## Como usar o motor da IA
+
+Como não há ponto de entrada nem dependências declaradas, não há um comando de "como rodar" confirmado. O uso direto do motor, a partir do código lido, é:
+
+```js
+import { AIEngine } from './src/ai/AIEngine.js'
+import { DIFFICULTY } from './src/core/constants.js'
+
+const ia = new AIEngine()
+ia.setDifficulty(DIFFICULTY.MEDIUM) // IMPOSSIBLE (padrão), HARD ou MEDIUM
+const melhorJogada = ia.getBestMove(tabuleiro) // tabuleiro: array com 9 posições
 ```
 
-Acesse `http://localhost:3000` no navegador.
+> ⚠️ **Não confirmado nos arquivos lidos:** os valores exatos das constantes de dificuldade e o formato do tabuleiro — confira `src/core/constants.js` antes de usar. Para transformar isto em um jogo jogável, falta uma interface (HTML/3D) e um ponto de entrada que importem este motor.
 
-## 📦 Scripts Disponíveis
+## Estrutura
 
-| Comando | Ação |
-|---|---|
-| `npm run dev` | Servidor de desenvolvimento com HMR |
-| `npm run build` | Build otimizado para produção |
-| `npm run preview` | Pré-visualiza o build de produção |
-
-## 🏗️ Arquitetura
-
-```
-src/
-├── core/
-│   ├── constants.js      # Constantes globais (cores, posições, estados)
-│   └── EventEmitter.js   # Sistema de eventos desacoplado
-├── game/
-│   └── GameLogic.js      # Estado e fluxo do jogo
-├── ai/
-│   └── AIEngine.js       # Minimax + Alpha-Beta + Fork detection
-├── ui/
-│   └── UIManager.js      # Menus, HUD, tela de resultado
-├── graphics/
-│   ├── SceneManager.js   # Setup Three.js (renderer, cena, luzes)
-│   ├── BoardRenderer.js  # Tabuleiro 3D futurista
-│   ├── PieceRenderer.js  # X e O com animações
-│   ├── ParticleSystem.js # Partículas de fundo
-│   └── CameraController.js # Câmera suave com shake
-├── mobile/
-│   ├── DeviceManager.js  # Detecção de dispositivo e qualidade
-│   └── InputHandler.js   # Mouse e touch (raycasting)
-├── utils/
-│   └── StatsManager.js   # Persistência com LocalStorage
-└── main.js               # Orquestrador principal
+```text
+tictactoe3d/
+├── src/
+│   ├── ai/
+│   │   └── AIEngine.js      # Minimax + Alpha-Beta + detecção de fork
+│   └── core/
+│       ├── constants.js     # Constantes globais (jogadores, posições, dificuldades)
+│       └── EventEmitter.js  # Sistema de eventos desacoplado
+├── .gitignore
+└── README.md
 ```
 
-## 🤖 IA
+## Como contribuir
 
-A IA implementa:
+1. Faça um fork do repositório.
+2. Crie uma branch para a sua mudança (`git checkout -b minha-mudanca`).
+3. Faça commit das alterações (`git commit -m "Descreva a mudança"`).
+4. Envie para o seu fork (`git push origin minha-mudanca`) e abra um Pull Request.
 
-1. **Minimax completo** — avalia todos os estados possíveis do jogo
-2. **Poda Alpha-Beta** — elimina ramos impossíveis (até 60% mais rápido)
-3. **Profundidade** — prefere vitórias rápidas, evita derrotas tardias
-4. **Ordem estratégica** — centro → cantos → bordas para melhor poda
-5. **Detecção de fork** — identifica armadilhas com duas ameaças
-6. **Modo Impossível** — jogo perfeito, nunca perde
+Sugestões bem-vindas: adicionar a interface do jogo (ou remover do README a descrição do 3D, caso o escopo seja só o motor), criar um `package.json` com os scripts de execução, e adicionar um arquivo de licença.
 
-### Por que a IA nunca perde?
+## Autor
 
-O Jogo da Velha tem um espaço de estados pequeno (~255.168 partidas possíveis). O Minimax explora **todos** os estados futuros possíveis e escolhe sempre a jogada optimal. Com profundidade completa e poda Alpha-Beta, a IA é matematicamente perfeita.
-
-## 🎮 Modos de Dificuldade
-
-- **Impossível** (padrão) — IA perfeita, nunca perde
-- **Difícil** — 5% de chance de jogada subótima
-- **Médio** — 25% de chance de jogada aleatória
-
-## 📱 Mobile
-
-- Touch events otimizados (distingue tap de swipe)
-- Detecção automática de dispositivo móvel
-- Ajuste automático de qualidade gráfica por FPS
-- Layout responsivo para portrait e landscape
-- Botões com min-height 44px (padrão Apple HIG)
-
-## 🎨 Visual
-
-- Renderização Three.js com PCFSoft shadows
-- Tone mapping ACES Filmic
-- Partículas com shaders GLSL customizados
-- Efeito glow via Additive Blending
-- Animação elástica nas peças
-- Câmera com lerp suave e shake de impacto
-
-## 📋 Requisitos
-
-- Node.js 18+
-- Navegador moderno com WebGL 1.0+
+- [Benevanio Santos](https://github.com/Benevanio) — [LinkedIn](https://www.linkedin.com/in/bene-tesla/) · [Portfólio](https://bene-teslav1.vercel.app/) · [Instagram](https://www.instagram.com/bene_tesla/)
